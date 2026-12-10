@@ -442,7 +442,8 @@ function renderTask() {
       break;
     case 'write':
       body = `${head}${listenBox}${t.prompt ? `<div class="prompt">${promptHtml}</div>` : ''}${subHtml}
-        <input class="inp" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${t.hint ? 'Подсказка: ' + esc(t.hint) : 'Ответ по-чешски'}">${diacBar()}`;
+        <input class="inp" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${t.hint ? 'Подсказка: ' + esc(t.hint) : 'Ответ по-чешски'}">${diacBar()}
+        <button class="btn ghost" data-a="skip" style="margin-top:6px;font-size:15px;font-weight:600">⏭ Пропустить правописание</button>`;
       foot = `<div class="btns"><button class="btn ghost" data-a="idk" style="flex:.6">Не знаю</button><button class="btn" data-a="check" id="chk" disabled>Проверить</button></div>`;
       break;
     case 'order': {
@@ -573,6 +574,19 @@ const ACT = {
     if (SS.ans) return; const t = SS.queue[SS.i], i = +v, ok = t.opts[i] === t.ans;
     document.querySelectorAll('.opt').forEach((b, j) => { b.classList.add(t.opts[j] === t.ans ? 'ok' : j === i ? 'bad' : 'dim'); });
     feedback(ok);
+  },
+  skip: () => {
+    if (SS.ans) return; const t = SS.queue[SS.i];
+    // In reviews the card still needs a grade: swap the spelling task for a multiple-choice one on the same word
+    if (SS.srs && t.id && !SS.graded.has(t.id)) { SS.queue[SS.i] = Object.assign(T.ru2cz(ITEMS[t.id]), { rep: t.rep }); renderTask(); return; }
+    // Otherwise skip without penalty, but show the correct spelling
+    SS.ans = { ok: true, skipped: true };
+    const inp = $('#ans'); if (inp) { inp.blur(); inp.disabled = true; }
+    const shown = String(t.show || t.ans).split('|')[0];
+    $('#foot').className = 's-foot';
+    $('#foot').innerHTML = `<div class="fb"><div class="h">Пропущено ⏭</div><div class="a">Правильно: <b>${esc(shown)}</b></div>${t.full ? `<div class="a">${esc(t.full)}</div>` : ''}${t.expl ? `<div class="small" style="margin-top:6px">💡 ${t.expl}</div>` : ''}</div>
+      <div class="row">${t.sayText ? spk(t.sayText) : ''}<button class="btn grow" data-a="next">Дальше</button></div>`;
+    if (S.set.auto && t.sayText) say(t.sayText);
   },
   idk: () => {
     if (SS.ans) return; const t = SS.queue[SS.i];
