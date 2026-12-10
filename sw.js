@@ -1,9 +1,10 @@
 // Offline cache: app works without internet after first open.
 // Stale-while-revalidate: shows cached version instantly, updates in background.
-const CACHE = 'cesky-v2';
+const CACHE = 'cesky-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/data-vocab.js', 'js/data-grammar.js', 'js/data-extra.js', 'js/course.js', 'js/app.js',
+  'js/uk-content.js', 'js/uk-grammar.js', 'js/uk-grammar2.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 self.addEventListener('install', e => {
